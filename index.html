@@ -115,6 +115,7 @@ body[data-theme=night] .tb .ico{box-shadow:0 0 0 1px var(--tile-edge), 0 2px 0 r
 (() => {
 'use strict';
 addEventListener('error', e => { (window.__kkErrors = window.__kkErrors || []).push(String((e && e.message) || e)); });
+addEventListener('unhandledrejection', e => { (window.__kkErrors = window.__kkErrors || []).push('rejection: '+String((e && e.reason && e.reason.message) || (e && e.reason) || e)); });
 
 const $ = id => document.getElementById(id);
 const body = document.body;
@@ -1513,6 +1514,22 @@ async function runDemo(){
     await sl(20); ptrUp(); await sl(110);
   };
   const tap=async(x,y)=>{ ptrDown({x:x*W,y:y*H}); await sl(40); ptrUp(); await sl(130); };
+  const mobileMode=/[?&]demo=m\b/.test(location.search);
+  if(mobileMode){
+    sel('sparkle'); await dragPath([[0.12,0.205],[0.36,0.160],[0.62,0.205],[0.86,0.180]], 46);
+    sel('wand'); await dragPath([[0.13,0.585],[0.30,0.565],[0.44,0.585]], 22);
+    sel('heart'); await tap(0.235,0.615);
+    sel('moonstone'); await tap(0.775,0.610);
+    sel('stamp'); await tap(0.50,0.662);
+    sel('clover'); await tap(0.155,0.715);
+    sel('sphere'); await dragPath([[0.825,0.688],[0.825,0.752]], 14);
+    sel('stampk'); await tap(0.50,0.800);
+    await sl(150);
+    sel('sparkle'); await tap(0.32,0.612); await tap(0.62,0.622);
+    await sl(120);
+    sel('sparkle'); dirty=true;
+    return;
+  }
   sel('sparkle'); await dragPath([[0.035,0.325],[0.070,0.225],[0.130,0.185],[0.200,0.235]], 48);
   sel('sphere'); await dragPath([[0.610,0.215],[0.700,0.255],[0.790,0.315]], 24);
   sel('moonstone'); await tap(0.895,0.260);
