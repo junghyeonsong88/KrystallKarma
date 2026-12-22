@@ -1544,7 +1544,7 @@ async function runDemo(){
   await sl(120);
   sel('sparkle'); dirty=true;
 }
-if(/(?:\?|&)demo=1\b/.test(location.search) || location.hash==='#demo'){
+if(/(?:\?|&)demo=(?:1|m)\b/.test(location.search) || location.hash==='#demo'){
   try{ runDemo(); }catch(e){ (window.__kkErrors=window.__kkErrors||[]).push('demo:'+String(e&&e.message||e)); }
 }
 
