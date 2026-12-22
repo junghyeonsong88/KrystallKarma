@@ -737,7 +737,7 @@ function u0(S){ return S*1.5*Math.cos(0.6); }
 let maskCv=null;
 function doLogoStamp(x,y,ang){
   if(!MARK.complete || !MARK.naturalWidth){ toast('도장을 준비 중이에요…', 1200); return; }
-  const side=Math.max(40, Math.min(W*0.75, H*0.47));
+  const side=Math.max(40, Math.min(W*0.52, H*0.47));
   if(!maskCv || maskCv.width!==W || maskCv.height!==H){ maskCv=document.createElement('canvas'); maskCv.width=W; maskCv.height=H; }
   const mc=maskCv.getContext('2d',{willReadFrequently:true});
   mc.setTransform(1,0,0,1,0,0);
@@ -760,13 +760,13 @@ function doTextStamp(x,y){
   const i=(stampIdx++)&1;
   const rot=rnd(-0.045,0.045);
   if(i===0){
-    const size=Math.min(0.105*H, 100*(0.44*W)/Math.max(1,measureText2('KRYSTALL KARMA',100,SERIF,600)));
+    const size=Math.min(0.105*H, 100*((W<H?0.74:0.44)*W)/Math.max(1,measureText2('KRYSTALL KARMA',100,SERIF,600)));
     engraveText([
       {t:'KRYSTALL KARMA', y:y-size*0.08, size, font:SERIF, weight:600, ls:size*0.055},
       {t:'krystalllkarma', y:y+size*0.72, size:size*0.27, font:SERIF, weight:500, ls:size*0.06}
     ], {cx:x, cy:y, rot, depth:3.6, soft:1.5, rimW:2.4, rimAmp:1.5});
   } else {
-    const size=Math.min(0.115*H, 100*(0.40*W)/Math.max(1,measureText2('MERRY MAGIC',100,SERIF,600)));
+    const size=Math.min(0.115*H, 100*((W<H?0.68:0.40)*W)/Math.max(1,measureText2('MERRY MAGIC',100,SERIF,600)));
     engraveText([
       {t:'MERRY MAGIC', y:y-size*0.14, size, font:SERIF, weight:600, ls:size*0.05},
       {t:'KRYSTALL KARMA', y:y+size*0.62, size:size*0.30, font:SERIF, weight:600, ls:size*0.075}
@@ -1517,15 +1517,15 @@ async function runDemo(){
   const mobileMode=/[?&]demo=m\b/.test(location.search);
   if(mobileMode){
     sel('sparkle'); await dragPath([[0.12,0.205],[0.36,0.160],[0.62,0.205],[0.86,0.180]], 46);
-    sel('wand'); await dragPath([[0.13,0.585],[0.30,0.565],[0.44,0.585]], 22);
-    sel('heart'); await tap(0.235,0.615);
-    sel('moonstone'); await tap(0.775,0.610);
-    sel('stamp'); await tap(0.50,0.662);
-    sel('clover'); await tap(0.155,0.715);
-    sel('sphere'); await dragPath([[0.825,0.688],[0.825,0.752]], 14);
+    sel('stamp'); await tap(0.50,0.300);
+    sel('heart'); await tap(0.215,0.600);
+    sel('moonstone'); await tap(0.785,0.600);
+    sel('clover'); await tap(0.170,0.735);
+    sel('wand'); await dragPath([[0.075,0.868],[0.155,0.832],[0.245,0.870]], 22);
+    sel('sphere'); await dragPath([[0.835,0.700],[0.835,0.752]], 14);
     sel('stampk'); await tap(0.50,0.800);
     await sl(150);
-    sel('sparkle'); await tap(0.32,0.612); await tap(0.62,0.622);
+    sel('sparkle'); await tap(0.33,0.585); await tap(0.665,0.620);
     await sl(120);
     sel('sparkle'); dirty=true;
     return;
