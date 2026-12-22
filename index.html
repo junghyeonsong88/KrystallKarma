@@ -736,7 +736,7 @@ function u0(S){ return S*1.5*Math.cos(0.6); }
 let maskCv=null;
 function doLogoStamp(x,y,ang){
   if(!MARK.complete || !MARK.naturalWidth){ toast('도장을 준비 중이에요…', 1200); return; }
-  const side=Math.max(40, Math.min(W*0.75, H*0.50));
+  const side=Math.max(40, Math.min(W*0.75, H*0.47));
   if(!maskCv || maskCv.width!==W || maskCv.height!==H){ maskCv=document.createElement('canvas'); maskCv.width=W; maskCv.height=H; }
   const mc=maskCv.getContext('2d',{willReadFrequently:true});
   mc.setTransform(1,0,0,1,0,0);
@@ -1521,7 +1521,7 @@ async function runDemo(){
   sel('clover'); await tap(0.068,0.800);
   sel('wand'); await dragPath([[0.040,0.915],[0.090,0.870],[0.150,0.912],[0.210,0.878]], 30);
   sel('stamp'); await tap(0.430,0.790);
-  sel('stampk'); await tap(0.840,0.775);
+  sel('stampk'); await tap(0.840,0.758);
   await sl(150);
   sel('sparkle'); await tap(0.560,0.640); await tap(0.615,0.695); await tap(0.645,0.610);
   await sl(120);
@@ -1530,6 +1530,8 @@ async function runDemo(){
 if(/(?:\?|&)demo=1\b/.test(location.search) || location.hash==='#demo'){
   try{ runDemo(); }catch(e){ (window.__kkErrors=window.__kkErrors||[]).push('demo:'+String(e&&e.message||e)); }
 }
+
+window.__kkInfo = () => ({W:W,H:H,strokes:strokes,undo:undoStack.length,dayMix:dayMix,night:night,tool:tool,rec:!!recState,introVisible:introVisible,errors:window.__kkErrors||[]});
 
 /* ── boot ──────────────────────────────────────────────────── */
 buildBar();
@@ -1541,7 +1543,7 @@ if(prefsTheme==='night'){ setNight(true,true); dayMix=1; }
 resize();
 requestAnimationFrame(t=>{ lastNow=t; requestAnimationFrame(loop); });
 setTimeout(()=>{ const h=$('hint'); if(h) h.classList.add('gone'); }, 3600);
-setTimeout(()=>{ hideIntro(false); }, 1900);
+if(!/[?&]intro=1\b/.test(location.search)) setTimeout(()=>{ hideIntro(false); }, 1900);
 })();
 </script>
 </body>
