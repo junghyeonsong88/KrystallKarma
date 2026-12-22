@@ -158,8 +158,8 @@ function ramp(stops){
   }
   return a;
 }
-const DAY_SNOW  = [[0,96,106,172],[0.22,130,140,200],[0.42,168,172,222],[0.60,200,200,236],[0.75,226,224,244],[0.87,244,240,253],[0.95,252,250,255],[1,255,253,255]];
-const NIGHT_SNOW= [[0,8,8,30],[0.22,20,18,56],[0.44,40,36,92],[0.62,68,60,132],[0.78,102,94,174],[0.9,146,140,214],[1,214,210,248]];
+const DAY_SNOW  = [[0,98,110,178],[0.22,138,148,206],[0.42,178,182,226],[0.60,210,208,238],[0.75,234,230,248],[0.87,247,243,254],[0.95,253,251,255],[1,255,254,255]];
+const NIGHT_SNOW= [[0,6,6,24],[0.22,14,12,42],[0.44,27,22,68],[0.62,46,39,104],[0.78,74,65,142],[0.9,118,110,188],[1,192,188,240]];
 const DAY_PRESS = [[0,54,42,116],[0.3,86,68,150],[0.6,126,104,188],[0.85,172,150,220],[1,214,198,242]];
 const NIGHT_PRESS=[[0,4,4,18],[0.32,12,10,34],[0.62,26,22,58],[0.85,48,42,92],[1,84,74,136]];
 const palDay=ramp(DAY_SNOW), palNight=ramp(NIGHT_SNOW), pressDay=ramp(DAY_PRESS), pressNight=ramp(NIGHT_PRESS);
@@ -217,7 +217,7 @@ function buildMaps(){
   ridge=new Float32Array(W);
   for(let x=0;x<W;x++){
     const rn=vn(x*0.038+7.7,2.2)*0.68+vn(x*0.11+3.1,9.4)*0.32;
-    ridge[x]=Math.min(HZ*0.62, Math.max(0,(rn-0.30)*H*0.060));
+    ridge[x]=Math.min(HZ*0.80, Math.max(0,(rn-0.27)*H*0.085));
   }
   for(let y=0;y<H;y++){
     for(let x=0;x<W;x++){
@@ -267,8 +267,8 @@ function shade(){
           const sun=Math.exp(-(sx*sx+sy*sy)*1.6)*0.42;
           dr=lerp(dr,255,sun*0.85); dg=lerp(dg,248,sun*0.8); db=lerp(db,244,sun*0.7);
           let nr,ng,nb;
-          if(tq<0.58){ const u=tq/0.58; nr=lerp(7,22,u); ng=lerp(6,15,u); nb=lerp(28,62,u); }
-          else { const u=(tq-0.58)/0.42; nr=lerp(22,62,u); ng=lerp(15,34,u); nb=lerp(62,96,u); }
+          if(tq<0.58){ const u=tq/0.58; nr=lerp(8,24,u); ng=lerp(7,16,u); nb=lerp(34,68,u); }
+          else { const u=(tq-0.58)/0.42; nr=lerp(24,72,u); ng=lerp(16,38,u); nb=lerp(68,110,u); }
           r=lerp(dr,nr,m); g=lerp(dg,ng,m); b=lerp(db,nb,m);
           if(m>0){
             const st=starMap[k];
@@ -284,7 +284,7 @@ function shade(){
             }
             cur*=m;
             if(cur>0.008){
-              const w=Math.min(0.80,cur*0.8);
+              const w=Math.min(0.86,cur*0.95);
               r=lerp(r,prismR[pi],w); g=lerp(g,prismG[pi],w); b=lerp(b,prismB[pi],w);
             }
             const hb=Math.exp(-Math.pow((1-ts)/0.11,2))*m;
@@ -303,7 +303,7 @@ function shade(){
       const kU=y>HZ?k-W:k, kD=y<H-1?k+W:k;
       const slope=((base[kR]+disp[kR])-(base[kL]+disp[kL]))*lx+((base[kD]+disp[kD])-(base[kU]+disp[kU]))*ly;
       const dv=disp[k];
-      let q=0.735+slope*0.112+grain[k]*0.058+(BAYER[((y&3)<<2)|(x&3)]*dth-0.5)*0.09;
+      let q=0.733+slope*0.140+grain[k]*0.058+(BAYER[((y&3)<<2)|(x&3)]*dth-0.5)*0.09;
       if(dv>0.25) q+=Math.min(dv,3.2)*0.034;
       q*=vig[k];
       q=q<0?0:q>1?1:q;
@@ -544,7 +544,7 @@ let sparkLast=0;
 function doSparkle(x,y){
   const R=Math.max(1.6,H*0.011);
   const c=OPAL[(sparkIdx++)%OPAL.length];
-  const L=Math.max(2,Math.round(R*1.45));
+  const L=Math.max(2,Math.round(R*1.9));
   const xi=Math.round(x), yi=Math.round(y);
   for(let i=-L;i<=L;i++){
     const a=0.95-Math.abs(i)/(L+1)*0.68;
@@ -596,7 +596,7 @@ function doSphere(x,y){
 }
 
 function doHeart(x,y,ang){
-  const S=Math.max(9,H*0.040);
+  const S=Math.max(10,H*0.046);
   press(x,y,ang,S*1.75+3,4.6,(u,v)=>heartSdf(u,v,S),{soft:S*0.14,rimW:2.4,rimAmp:1.8});
   const R=Math.ceil(S*1.5)+2;
   const c=Math.cos(ang), s=Math.sin(ang);
@@ -624,7 +624,7 @@ function moonPoly(S){
   return makePoly([[-0.62*S,-0.70*S],[0.62*S,-0.70*S],[1.0*S,-0.16*S],[0,1.02*S],[-1.0*S,-0.16*S]]);
 }
 function doMoon(x,y,ang){
-  const S=Math.max(10,H*0.042);
+  const S=Math.max(11,H*0.048);
   const poly=moonPoly(S);
   press(x,y,ang,S*1.12+3,4.7,(u,v)=>poly(u,v),{soft:1.9,rimW:2.4,rimAmp:1.9});
   press(x,y,ang,S*1.06+3,2.0,(u,v)=>Math.abs(v+0.16*S)-Math.max(0.7,S*0.022),{soft:1.0,rimW:0.9,rimAmp:0.45});
@@ -651,7 +651,7 @@ function doMoon(x,y,ang){
 }
 
 function doCluster(x,y,ang){
-  const L=Math.max(24,H*0.115), w=L*0.17;
+  const L=Math.max(26,H*0.135), w=L*0.17;
   const angs=[-0.72,-0.38,0,0.38,0.72], lens=[0.60,0.82,1.0,0.84,0.62];
   const crystals=[];
   for(let i=0;i<5;i++){
@@ -678,7 +678,7 @@ function doCluster(x,y,ang){
       const qx=u-hit.bx, qy=v-hit.by;
       const cu=qx*hit.c+qy*hit.s, cv=-qx*hit.s+qy*hit.c;
       const t=clamp(-cv/hit.len,0,1);
-      let r=lerp(76,226,t), g=lerp(49,204,t), b=lerp(120,251,t);
+      let r=lerp(104,238,t), g=lerp(72,216,t), b=lerp(158,255,t);
       if(t>0.25 && cu>-w*0.62 && cu<-w*0.22) { r=lerp(r,255,0.45); g=lerp(g,238,0.45); b=lerp(b,255,0.45); }
       dep(k,r,g,b,0.82);
     }
@@ -703,7 +703,7 @@ function cloverSdf(u,v,S){
   return d;
 }
 function doClover(x,y,ang){
-  const S=Math.max(7,H*0.026);
+  const S=Math.max(8,H*0.028);
   press(x,y,ang,S*2.25+3,3.6,(u,v)=>cloverSdf(u,v,S),{soft:S*0.22,rimW:2.2,rimAmp:1.5});
   const R=Math.ceil(S*2.6)+3;
   const c=Math.cos(ang), s=Math.sin(ang);
@@ -736,7 +736,7 @@ function u0(S){ return S*1.5*Math.cos(0.6); }
 let maskCv=null;
 function doLogoStamp(x,y,ang){
   if(!MARK.complete || !MARK.naturalWidth){ toast('도장을 준비 중이에요…', 1200); return; }
-  const side=Math.max(40, Math.min(W*0.75, H*0.70));
+  const side=Math.max(40, Math.min(W*0.75, H*0.50));
   if(!maskCv || maskCv.width!==W || maskCv.height!==H){ maskCv=document.createElement('canvas'); maskCv.width=W; maskCv.height=H; }
   const mc=maskCv.getContext('2d',{willReadFrequently:true});
   mc.setTransform(1,0,0,1,0,0);
@@ -759,13 +759,13 @@ function doTextStamp(x,y){
   const i=(stampIdx++)&1;
   const rot=rnd(-0.045,0.045);
   if(i===0){
-    const size=Math.min(0.135*H, 100*(0.60*W)/Math.max(1,measureText2('KRYSTALL KARMA',100,SERIF,600)));
+    const size=Math.min(0.105*H, 100*(0.44*W)/Math.max(1,measureText2('KRYSTALL KARMA',100,SERIF,600)));
     engraveText([
       {t:'KRYSTALL KARMA', y:y-size*0.08, size, font:SERIF, weight:600, ls:size*0.055},
       {t:'krystalllkarma', y:y+size*0.72, size:size*0.27, font:SERIF, weight:500, ls:size*0.06}
     ], {cx:x, cy:y, rot, depth:3.6, soft:1.5, rimW:2.4, rimAmp:1.5});
   } else {
-    const size=Math.min(0.15*H, 100*(0.55*W)/Math.max(1,measureText2('MERRY MAGIC',100,SERIF,600)));
+    const size=Math.min(0.115*H, 100*(0.40*W)/Math.max(1,measureText2('MERRY MAGIC',100,SERIF,600)));
     engraveText([
       {t:'MERRY MAGIC', y:y-size*0.14, size, font:SERIF, weight:600, ls:size*0.05},
       {t:'KRYSTALL KARMA', y:y+size*0.62, size:size*0.30, font:SERIF, weight:600, ls:size*0.075}
@@ -1122,7 +1122,7 @@ function ptrMove(p){
       break;
     }
     case 'sparkle': {
-      const step=Math.max(3.5,H*0.048); let t=step-ptr.carry;
+      const step=Math.max(3.0,H*0.038); let t=step-ptr.carry;
       for(; t<=len; t+=step) doSparkle(ptr.x+dx*t/len, ptr.y+dy*t/len);
       ptr.carry=len-(t-step);
       break;
@@ -1186,7 +1186,7 @@ function resize(){
   const maxPix=260000;
   if(nW*nH>maxPix){ const kk=Math.sqrt(maxPix/(nW*nH)); nW=Math.round(nW*kk); nH=Math.round(nH*kk); }
   const oldW=W, oldH=H, oldDisp=disp, oldTR=tR, oldTG=tG, oldTB=tB, oldTA=tA;
-  W=nW; H=nH; HZ=Math.round(H*0.085); if(HZ<6) HZ=6; FOG=Math.max(6,Math.round(H*0.055));
+  W=nW; H=nH; HZ=Math.round(H*0.10); if(HZ<6) HZ=6; FOG=Math.max(6,Math.round(H*0.06));
   const n=W*H;
   base=new Float32Array(n); disp=new Float32Array(n); grain=new Float32Array(n); vig=new Float32Array(n);
   tR=new Uint8ClampedArray(n); tG=new Uint8ClampedArray(n); tB=new Uint8ClampedArray(n); tA=new Uint8ClampedArray(n);
@@ -1367,7 +1367,7 @@ const TOOLS=[
   {id:'clover', name:'네잎클로버', tip:'네잎클로버'},
   {id:'stampk', name:'Krystalkarma 도장', tip:'K 도장'},
   {id:'stamp', name:'문구 도장', tip:'문구 도장'},
-  {id:'broom', name:'바람 지우개', tip:'바람 지우개'}
+  {id:'broom', name:'바람 지우개', tip:'바람 지우개', icon:'wind'}
 ];
 const barEl=$('bar'), tipEl=$('tip'), toastEl=$('toast');
 const toolBtns={}, utilBtns={}, utilIcons={};
@@ -1418,7 +1418,7 @@ function buildBar(){
     const b=document.createElement('button');
     b.type='button'; b.className='tb tool'; b.dataset.tool=t.id;
     b.setAttribute('aria-label', t.name); b.setAttribute('aria-pressed', t.id===tool?'true':'false');
-    b.appendChild(makeIcon(t.id));
+    b.appendChild(makeIcon(t.icon||t.id));
     b.addEventListener('click',()=>selectTool(t.id,b));
     barEl.appendChild(b); toolBtns[t.id]=b;
   });
@@ -1513,15 +1513,15 @@ async function runDemo(){
     await sl(20); ptrUp(); await sl(110);
   };
   const tap=async(x,y)=>{ ptrDown({x:x*W,y:y*H}); await sl(40); ptrUp(); await sl(130); };
-  sel('sparkle'); await dragPath([[0.040,0.315],[0.078,0.225],[0.140,0.195],[0.205,0.245]], 44);
-  sel('sphere'); await dragPath([[0.615,0.205],[0.700,0.245],[0.775,0.300]], 24);
-  sel('moonstone'); await tap(0.865,0.255);
-  sel('heart'); await tap(0.072,0.505);
-  sel('cluster'); await tap(0.895,0.455);
-  sel('clover'); await tap(0.072,0.785);
-  sel('wand'); await dragPath([[0.050,0.900],[0.110,0.845],[0.185,0.895],[0.265,0.845]], 30);
-  sel('stamp'); await tap(0.405,0.800);
-  sel('stampk'); await tap(0.785,0.760);
+  sel('sparkle'); await dragPath([[0.035,0.325],[0.070,0.225],[0.130,0.185],[0.200,0.235]], 48);
+  sel('sphere'); await dragPath([[0.610,0.215],[0.700,0.255],[0.790,0.315]], 24);
+  sel('moonstone'); await tap(0.895,0.260);
+  sel('heart'); await tap(0.070,0.505);
+  sel('cluster'); await tap(0.905,0.475);
+  sel('clover'); await tap(0.068,0.800);
+  sel('wand'); await dragPath([[0.040,0.915],[0.090,0.870],[0.150,0.912],[0.210,0.878]], 30);
+  sel('stamp'); await tap(0.430,0.790);
+  sel('stampk'); await tap(0.840,0.775);
   await sl(150);
   sel('sparkle'); await tap(0.560,0.640); await tap(0.615,0.695); await tap(0.645,0.610);
   await sl(120);
